@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block content %}
+<div class="tracking-wrap"><div class="tracking-card">
+<div class="track-head"><div><p class="eyebrow">APPOINTMENT TRACKING</p><h1>Track appointment #{{ patient.token }}</h1>
+<p>{{ patient.appointment_date }} · {{ patient.appointment_time }}</p><p>{{ patient.doctor }}</p></div><div class="live-dot">● LIVE</div></div>
+<div class="status-boxes"><div class="status-box green"><small>Appointment status</small><strong id="bookingStatus">{{ patient.status }}</strong></div>
+<div class="status-box blue"><small>Estimated waiting time</small><strong id="eta">{{ wait }} minutes</strong></div></div>
+<div class="queue-summary"><div><small>Your queue position</small><strong id="position">{{ ahead + 1 }}</strong></div><div><small>Patients ahead</small><strong id="ahead">{{ ahead }}</strong></div><div><small>Queue status</small><strong id="queueStatus">{{ patient.queue_status }}</strong></div></div>
+<h3>Tracking details</h3><div class="timeline" id="timeline">
+<div class="step done"><span>✓</span><div><b>Appointment booked</b><small>Booking confirmed</small></div><time>{{ patient.created_at[:16].replace('T',' ') }}</time></div>
+<div class="step {% if patient.queue_status in ['Called','Serving','Completed'] %}done{% else %}pending{% endif %}"><span>2</span><div><b>Waiting in queue</b><small>Queue position updates automatically</small></div></div>
+<div class="step {% if patient.queue_status in ['Serving','Completed'] %}done{% else %}pending{% endif %}"><span>3</span><div><b>Doctor called / consultation</b><small>We will update this when admin calls you</small></div></div>
+<div class="step {% if patient.queue_status == 'Completed' %}done{% else %}pending{% endif %}"><span>4</span><div><b>Consultation completed</b><small>Your visit is complete</small></div></div>
+</div><p class="updated">Last updated: <span id="updated">{{ patient.updated_at }}</span> · Refreshes every 5 seconds</p>
+<div class="track-actions"><button class="btn secondary" onclick="refreshTrack()">Refresh now</button><a class="btn" href="/">Home</a></div>
+</div></div>
+<script>
+const token="{{ patient.token }}";
+async function refreshTrack(){try{const r=await fetch('/api/track/'+token);if(!r.ok)return;const d=await r.json();
+document.getElementById('bookingStatus').textContent=d.status;
+document.getElementById('eta').textContent=d.estimated_wait+' minutes';
+document.getElementById('position').textContent=d.patients_ahead+1;
+document.getElementById('ahead').textContent=d.patients_ahead;
+document.getElementById('queueStatus').textContent=d.queue_status;
+document.getElementById('updated').textContent=d.updated_at.replace('T',' ');
+const states=['Appointment booked','Waiting in queue','Doctor called / consultation','Consultation completed'];
+let s=d.queue_status;let complete=s==='Completed', serving=s==='Serving'||complete, called=s==='Called'||serving;
+const done=[true, ['Waiting','Called','Serving','Completed'].includes(s), called, complete];
+document.querySelectorAll('.timeline .step').forEach((el,i)=>{el.classList.toggle('done',done[i]);el.classList.toggle('pending',!done[i]);});
+}catch(e){console.log('Tracking refresh failed',e);}}
+setInterval(refreshTrack,5000);
+</script>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><div><p class="eyebrow">SMART HOSPITAL EXPERIENCE</p><h1>Less waiting.<br><span>Better care.</span></h1>
+<p>Book your consultation, check doctor availability and track your queue live.</p>
+<a class="btn" href="/book">Book an appointment</a></div><div class="hero-card"><div class="pulse"></div><h3>Live queue tracking</h3><p>Know your token position and estimated waiting time.</p><div class="mini-progress"><i></i></div><small>Updates automatically</small></div></section>
+<h2>Our medical team</h2><div class="cards">{% for d in doctors %}<article class="card"><div class="icon">✚</div><h3>{{ d.name }}</h3><p>{{ d.speciality }}</p><span class="{{ 'available' if d.available else 'unavailable' }}">{{ 'Available for booking' if d.available else 'Temporarily unavailable' }}</span></article>{% endfor %}</div>
+{% endblock %}

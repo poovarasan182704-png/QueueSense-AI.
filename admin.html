@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="admin-head"><div><p class="eyebrow">CONTROL CENTER</p><h1>Admin dashboard</h1><p>Manage doctor availability and today's queues.</p></div><a href="/admin/logout">Logout</a></div>
+<h2>Doctor availability & schedule</h2><div class="cards">{% for d in doctors %}<article class="card"><h3>{{ d.name }}</h3><p>{{ d.speciality }}</p><form method="post" action="/admin/doctor"><input type="hidden" name="doctor" value="{{ d.name }}"><label>Availability</label><select name="available"><option value="1" {% if d.available %}selected{% endif %}>Available</option><option value="0" {% if not d.available %}selected{% endif %}>Unavailable</option></select><label>Start time</label><input type="time" name="start_time" value="{{ d.start_time }}"><label>End time</label><input type="time" name="end_time" value="{{ d.end_time }}"><button class="btn full">Save schedule</button></form></article>{% endfor %}</div>
+<h2>Today's appointment queue</h2><div class="table-wrap"><table><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th><th>Actions</th></tr>
+{% for p in patients %}<tr><td>{{ p.token }}</td><td>{{ p.patient_name }}</td><td>{{ p.doctor }}</td><td>{{ p.appointment_time }}</td><td>{{ p.queue_status }}</td><td class="actions">
+{% for action,label in [('call','Call'),('serving','Serving'),('complete','Complete'),('skip','Skip'),('rejoin','Rejoin'),('cancel','Cancel')] %}<button class="tiny" onclick="act({{ p.id }},'{{ action }}')">{{ label }}</button>{% endfor %}
+<form class="correction" method="post" action="/admin/correct"><input type="hidden" name="id" value="{{ p.id }}"><select name="status"><option>Waiting</option><option>Called</option><option>Serving</option><option>Completed</option><option>Skipped</option></select><button class="tiny">Correct</button></form>
+<a href="/track/{{ p.token }}" target="_blank">Track</a></td></tr>{% else %}<tr><td colspan="6">No appointments for today.</td></tr>{% endfor %}</table></div>
+<script>
+async function act(id,action){try{const r=await fetch('/admin/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action})});const d=await r.json();if(!r.ok){alert(d.error||'Action failed');return;}location.reload();}catch(e){alert('Network error');}}
+</script>{% endblock %}

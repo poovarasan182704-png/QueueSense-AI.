@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block content %}
+<div class="form-card"><p class="eyebrow">APPOINTMENT</p><h1>Book your appointment</h1>
+<form method="post" id="booking">
+<label>Patient name</label><input name="patient_name" required placeholder="Enter your name">
+<label>Mobile number</label><input name="phone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+<label>Select doctor</label><select name="doctor" id="doctor" required><option value="">Choose doctor</option>{% for d in doctors %}<option value="{{ d.name }}" {% if not d.available %}disabled{% endif %}>{{ d.name }} - {{ d.speciality }}{% if not d.available %} (Unavailable){% endif %}</option>{% endfor %}</select>
+<label>Appointment date</label><input type="date" name="appointment_date" id="day" min="{{ today }}" required>
+<label>Available time slots</label><select name="appointment_time" id="slot" required><option value="">Select doctor and date first</option></select>
+<p class="hint" id="slotHint">Appointments are scheduled in 10-minute intervals.</p>
+<button class="btn full">Confirm booking</button></form></div>
+<script>
+const doctor=document.getElementById('doctor'), day=document.getElementById('day'), slot=document.getElementById('slot'), hint=document.getElementById('slotHint');
+async function loadSlots(){slot.innerHTML='<option value="">Loading...</option>';if(!doctor.value||!day.value){slot.innerHTML='<option value="">Select doctor and date first</option>';return;}
+try{const r=await fetch(`/slots?doctor=${encodeURIComponent(doctor.value)}&date=${day.value}`);const data=await r.json();slot.innerHTML='';
+if(!data.slots.length){slot.innerHTML='<option value="">No slots available</option>';hint.textContent=data.message||'No available slots for this date.';return;}
+slot.add(new Option('Choose a time',''));data.slots.forEach(s=>slot.add(new Option(s,s)));hint.textContent='Available slots update from the hospital schedule.';}
+catch(e){slot.innerHTML='<option value="">Unable to load slots</option>';}}
+doctor.addEventListener('change',loadSlots);day.addEventListener('change',loadSlots);
+</script>{% endblock %}
